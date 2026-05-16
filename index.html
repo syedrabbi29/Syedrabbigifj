@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>GmailMarket — Earn USDT</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+:root {
+  --bg: #F2F5FF;
+  --bg2: #E8EEFF;
+  --card: #FFFFFF;
+  --card2: #F6F8FF;
+  --glass: rgba(255,255,255,0.72);
+  --glass-border: rgba(255,255,255,0.9);
+  --border: rgba(99,120,220,0.14);
+  --border2: rgba(99,120,220,0.25);
+  --text1: #0B0F2E;
+  --text2: #3D4B80;
+  --text3: #8A97C8;
+  --accent: #3B5BF5;
+  --accent2: #2244DD;
+  --accent-soft: rgba(59,91,245,0.09);
+  --accent-glow: rgba(59,91,245,0.22);
+  --gold: #D4870A;
+  --gold2: #F0A020;
+  --gold-soft: rgba(212,135,10,0.10);
+  --green: #0DAD75;
+  --green-soft: rgba(13,173,117,0.11);
+  --red: #E03A3A;
+  --red-soft: rgba(224,58,58,0.10);
+  --yellow: #E8950A;
+  --sidebar-w: 278px;
+  --header-h: 62px;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
+  --shadow-sm: 0 2px 12px rgba(59,91,245,0.07);
+  --shadow: 0 4px 24px rgba(59,91,245,0.10);
+  --shadow-lg: 0 12px 48px rgba(59,91,245,0.16);
+  --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+html.dark {
+  --bg: #060914;
+  --bg2: #0A0E1E;
+  --card: #0D1228;
+  --card2: #101530;
+  --glass: rgba(13,18,40,0.82);
+  --glass-border: rgba(59,91,245,0.18);
+  --border: rgba(59,91,245,0.13);
+  --border2: rgba(59,91,245,0.26);
+  --text1: #EBF0FF;
+  --text2: #7B8FC4;
+  --text3: #3A4878;
+  --accent: #5B78F8;
+  --accent2: #4A68F0;
+  --accent-soft: rgba(91,120,248,0.12);
+  --accent-glow: rgba(91,120,248,0.25);
+  --gold: #F0A828;
+  --gold2: #FFBD40;
+  --gold-soft: rgba(240,168,40,0.12);
+  --green: #10C882;
+  --green-soft: rgba(16,200,130,0.12);
+  --red: #F05050;
+  --red-soft: rgba(240,80,80,0.12);
+  --shadow-sm: 0 2px 16px rgba(0,0,0,0.3);
+  --shadow: 0 4px 28px rgba(0,0,0,0.35);
+  --shadow-lg: 0 12px 56px rgba(0,0,0,0.45);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Sora',sans-serif;
+  background:var(--bg);
+  color:var(--text1);
+  min-height:100vh;
+  overflow-x:hidden;
+  transition:background var(--transition),color var(--transition);
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:radial-gradient(circle,var(--border2) 1px,transparent 1px);
+  background-size:28px 28px;opacity:0.45;pointer-events:none;z-index:0;
+}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* LOADING */
+#loading-overlay{
+  position:fixed;inset:0;z-index:2000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  background:var(--bg);transition:opacity 0.5s ease;
+}
+#loading-overlay.hidden{opacity:0;pointer-events:none}
+.load-gmail-icon{
+  width:72px;height:72px;border-radius:20px;margin-bottom:22px;
+  background:linear-gradient(135deg,#4285F4 0%,#EA4335 33%,#FBBC05 66%,#34A853 100%);
+  display:flex;align-items:center;justify-content:center;
+  animation:load-icon-pop 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+  box-shadow:0 12px 40px rgba(66,133,244,0.35);
+}
+@keyframes load-icon-pop{from{opacity:0;transform:scale(0.4) rotate(-15deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.load-gmail-icon svg{width:40px;height:40px}
+.load-brand{font-family:'Sora',sans-serif;font-weight:800;font-size:24px;color:var(--text1);letter-spacing:-0.8px;margin-bottom:8px;animation:load-fade-up 0.5s 0.2s both}
+.load-brand em{color:var(--accent);font-style:normal}
+.load-sub{font-size:12px;color:var(--text3);font-weight:400;margin-bottom:28px;animation:load-fade-up 0.5s 0.3s both}
+@keyframes load-fade-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.load-progress{width:160px;height:3px;background:var(--border2);border-radius:99px;overflow:hidden;animation:load-fade-up 0.5s 0.4s both}
+.load-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),#8BB5FF);border-radius:99px;animation:load-progress 2s cubic-bezier(0.4,0,0.2,1) forwards}
+@keyframes load-progress{0%{width:0}40%{width:55%}80%{width:88%}100%{width:100%}}
+.load-dots{display:flex;gap:5px;margin-top:16px;animation:load-fade-up 0.5s 0.5s both}
+.load-dot{width:6px;height:6px;border-radius:50%;background:var(--border2)}
+.load-dot:nth-child(1){animation:dot-blink 1.2s 0s infinite}
+.load-dot:nth-child(2){animation:dot-blink 1.2s 0.2s infinite}
+.load-dot:nth-child(3){animation:dot-blink 1.2s 0.4s infinite}
+@keyframes dot-blink{0%,100%{background:var(--border2);transform:scale(1)}50%{background:var(--accent);transform:scale(1.4)}}
+
+/* TOAST */
+#toast-stack{position:fixed;top:70px;right:12px;z-index:1500;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast-item{
+  display:flex;align-items:flex-start;gap:10px;padding:13px 16px;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:500;color:#fff;backdrop-filter:blur(20px);
+  box-shadow:0 8px 32px rgba(0,0,0,0.2);min-width:220px;max-width:300px;
+  transform:translateX(120%);transition:transform 0.35s cubic-bezier(0.34,1.2,0.64,1);
+  pointer-events:all;border:1px solid rgba(255,255,255,0.18);
+}
+.toast-item.show{transform:translateX(0)}
+.toast-item.hide{transform:translateX(120%);transition:transform 0.25s ease}
+.toast-icon{width:18px;height:18px;flex-shrink:0;margin-top:1px}
+.toast-text{flex:1;line-height:1.45}
+.toast-close{width:16px;height:16px;cursor:pointer;opacity:0.6;flex-shrink:0;background:none;border:none;color:inherit;padding:0;font-size:16px;line-height:1}
+
+/* HEADER */
+#header{
+  position:fixed;top:0;left:0;right:0;height:var(--header-h);
+  background:var(--glass);border-bottom:1px solid var(--glass-border);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;z-index:200;box-shadow:var(--shadow-sm);
+}
+.header-left,.header-right{display:flex;align-items:center;gap:8px}
+.brand{font-family:'Sora',sans-serif;font-weight:800;font-size:17px;color:var(--text1);letter-spacing:-0.6px;display:flex;align-items:center;gap:6px}
+.brand-icon{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#4285F4,#EA4335 50%,#FBBC05);display:flex;align-items:center;justify-content:center}
+.brand em{color:var(--accent);font-style:normal}
+.icon-btn{
+  width:38px;height:38px;border:1.5px solid var(--border);border-radius:var(--radius-xs);
+  background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--text2);transition:all var(--transition);position:relative;box-shadow:var(--shadow-sm);
+}
+.icon-btn:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid var(--card);display:none;animation:notif-pulse 2s infinite}
+@keyframes notif-pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,58,58,0.5)}50%{box-shadow:0 0 0 4px rgba(224,58,58,0)}}
+
+/* SIDEBAR */
+#overlay{position:fixed;inset:0;background:rgba(6,9,20,0.62);z-index:298;opacity:0;pointer-events:none;transition:opacity var(--transition);backdrop-filter:blur(4px)}
+#overlay.active{opacity:1;pointer-events:all}
+#sidebar{
+  position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;
+  background:var(--card);border-right:1px solid var(--border);
+  z-index:299;transform:translateX(-100%);transition:transform 0.32s cubic-bezier(0.4,0,0.2,1);
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:8px 0 40px rgba(0,0,0,0.12);
+}
+#sidebar.open{transform:translateX(0)}
+.sidebar-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;min-height:var(--header-h);background:linear-gradient(135deg,var(--accent-soft),transparent)}
+.user-chip{display:flex;align-items:center;gap:11px}
+.avatar{width:40px;height:40px;border-radius:12px;flex-shrink:0;background:linear-gradient(135deg,var(--accent) 0%,#8BB5FF 100%);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;box-shadow:0 4px 14px var(--accent-glow)}
+.user-name{font-size:13px;font-weight:700;color:var(--text1);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-sub{font-size:10px;color:var(--accent);margin-top:2px;font-weight:600;letter-spacing:0.4px;text-transform:uppercase}
+.sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto}
+.nav-group-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--text3);padding:10px 12px 5px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:var(--radius-sm);cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all var(--transition);text-decoration:none;margin-bottom:2px}
+.nav-item:hover{background:var(--accent-soft);color:var(--accent);padding-left:16px}
+.nav-item.active{background:linear-gradient(135deg,var(--accent-soft),rgba(91,120,248,0.05));color:var(--accent);font-weight:700;border-left:3px solid var(--accent)}
+.nav-item .nav-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--card2);flex-shrink:0;transition:all var(--transition)}
+.nav-item.active .nav-icon{background:var(--accent-soft)}
+.nav-item:hover .nav-icon{background:var(--accent-soft)}
+.nav-item .nav-badge{margin-left:auto;font-size:10px;font-weight:700;background:var(--accent);color:#fff;border-radius:99px;padding:2px 7px}
+.nav-divider{height:1px;background:var(--border);margin:8px 12px}
+.nav-item-label{flex:1}
+.sidebar-footer{padding:14px 16px;border-top:1px solid var(--border);font-size:10px;color:var(--text3);text-align:center;font-weight:500}
+.sidebar-ad-zone{margin:0 10px 10px;padding:8px;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-sm);display:none;overflow:hidden}
+.sidebar-ad-zone.show{display:block}
+.ad-label-badge{font-size:9px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;display:block;text-align:center}
+
+/* MAIN */
+#main{padding-top:var(--header-h);min-height:100vh;position:relative;z-index:1}
+.page{display:none;padding:16px;animation:pageIn 0.28s ease}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-sm);transition:background var(--transition),border-color var(--transition),box-shadow var(--transition)}
+.card:hover{box-shadow:var(--shadow)}
+.mt{margin-top:12px}
+
+/* BALANCE CARD */
+.balance-card{border-radius:22px;padding:24px 22px 22px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(135deg,#1530A8 0%,#2A4DF5 50%,#5B78FF 100%);box-shadow:0 12px 40px rgba(42,77,245,0.32)}
+.balance-card.gold-variant{background:linear-gradient(135deg,#7A3800 0%,#B86000 50%,#E8970A 100%);box-shadow:0 12px 40px rgba(200,100,10,0.30)}
+.balance-card::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.06)}
+.balance-card::after{content:'';position:absolute;bottom:-40px;left:-20px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,0.04)}
+.balance-card .orb{position:absolute;top:50%;right:20px;transform:translateY(-50%);width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);backdrop-filter:blur(8px)}
+.bal-top{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:1}
+.bal-label{font-size:11px;font-weight:600;opacity:0.7;text-transform:uppercase;letter-spacing:1.1px}
+.bal-live{font-size:9px;font-weight:700;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.25);border-radius:99px;padding:3px 9px;letter-spacing:0.5px;opacity:0.9}
+.bal-amount{font-family:'Sora',sans-serif;font-size:36px;font-weight:800;margin:8px 0 3px;letter-spacing:-1.5px;position:relative;z-index:1}
+.bal-sub{font-size:11px;opacity:0.6;position:relative;z-index:1;font-weight:400}
+.bal-actions{display:flex;gap:8px;margin-top:18px;position:relative;z-index:1}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all var(--transition);font-family:'Sora',sans-serif;letter-spacing:-0.2px}
+.btn-glass{background:rgba(255,255,255,0.16);color:#fff;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.22)}
+.btn-glass:hover{background:rgba(255,255,255,0.26);transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 16px var(--accent-glow)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--accent-glow)}
+.btn-outline{background:transparent;color:var(--text2);border:1.5px solid var(--border)}
+.btn-outline:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;box-shadow:0 4px 16px rgba(212,135,10,0.28)}
+.btn-gold:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-sm{padding:7px 13px;font-size:12px}
+.btn-block{width:100%;justify-content:center;padding:13px}
+.btn:active{transform:scale(0.97)!important}
+
+/* SECTION TITLE */
+.section-title{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:var(--text1);margin-bottom:16px;display:flex;align-items:center;gap:8px;letter-spacing:-0.3px}
+.section-title .accent-line{width:3px;height:16px;border-radius:99px;background:var(--accent);flex-shrink:0}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:15px 10px;text-align:center;transition:all var(--transition);box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;bottom:-8px;right:-8px;width:40px;height:40px;border-radius:50%;background:var(--accent-soft)}
+.stat-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--shadow)}
+.stat-val{font-family:'Sora',sans-serif;font-size:22px;font-weight:800;color:var(--text1);letter-spacing:-0.5px}
+.stat-lbl{font-size:10px;color:var(--text3);margin-top:3px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+
+/* TASK CARDS */
+.task-card{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:13px;transition:all var(--transition);cursor:pointer}
+.task-card:hover{border-color:var(--accent);box-shadow:var(--shadow);transform:translateY(-2px);background:var(--card)}
+.task-icon{width:46px;height:46px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent-soft),rgba(91,120,248,0.05));color:var(--accent);border:1px solid var(--border)}
+.task-info{flex:1;min-width:0}
+.task-title{font-size:13px;font-weight:700;color:var(--text1);margin-bottom:4px}
+.task-meta{font-size:11px;color:var(--text3);font-weight:400}
+.task-reward{text-align:right;flex-shrink:0}
+.task-reward-val{font-family:'Sora',sans-serif;font-size:16px;font-weight:800;color:var(--gold)}
+.task-reward-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;font-weight:600}
+.tasks-stack{display:flex;flex-direction:column;gap:9px}
+
+/* FORMS */
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px;letter-spacing:0.4px;text-transform:uppercase}
+.form-input{width:100%;padding:11px 14px;background:var(--card2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13px;color:var(--text1);font-family:'Sora',sans-serif;transition:border-color var(--transition),box-shadow var(--transition),background var(--transition);outline:none;font-weight:400}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--card)}
+.form-input::placeholder{color:var(--text3)}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A97C8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:36px}
+textarea.form-input{resize:vertical;min-height:80px;line-height:1.55}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:0.3px;text-transform:uppercase}
+.badge-green{background:var(--green-soft);color:var(--green)}
+.badge-yellow{background:rgba(232,149,10,0.12);color:var(--yellow)}
+.badge-red{background:var(--red-soft);color:var(--red)}
+.badge-blue{background:var(--accent-soft);color:var(--accent)}
+.badge-gray{background:var(--card2);color:var(--text3)}
+
+/* HISTORY TABLE */
+.history-table{width:100%;border-collapse:collapse;font-size:12px}
+.history-table th{text-align:left;padding:8px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);border-bottom:1px solid var(--border)}
+.history-table td{padding:12px 10px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+.history-table tr:last-child td{border-bottom:none}
+.history-table .mono{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3)}
+.history-table .amt{font-family:'Sora',sans-serif;font-weight:800;color:var(--gold);font-size:13px}
+.history-table .amt.neg{color:var(--red)}
+
+/* REFERRAL */
+.ref-box{display:flex;align-items:center;gap:8px;background:var(--card2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px}
+.ref-link{flex:1;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* INFO BOX */
+.info-box{background:var(--gold-soft);border:1px solid rgba(212,135,10,0.2);border-radius:var(--radius-sm);padding:13px 15px;font-size:12.5px;color:var(--gold);line-height:1.65;font-weight:400}
+.info-box.blue{background:var(--accent-soft);border-color:rgba(59,91,245,0.18);color:var(--accent)}
+
+/* FILTER PILLS */
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.filter-pill{padding:6px 14px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);color:var(--text2);background:var(--card);transition:all var(--transition)}
+.filter-pill.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 3px 12px var(--accent-glow)}
+
+/* AD SLOTS */
+.ad-slot{display:none;border-radius:var(--radius);overflow:hidden;margin-top:12px;position:relative}
+.ad-slot.show{display:block}
+.ad-slot-wrap{background:var(--card);border:1px solid var(--border);padding:14px 16px;box-shadow:var(--shadow-sm);border-radius:var(--radius)}
+.ad-slot-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ad-slot-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:700;background:var(--card2);border:1px solid var(--border);border-radius:99px;padding:2px 8px}
+.ad-divider{font-size:10px;color:var(--text3);font-weight:600;display:flex;align-items:center;gap:8px}
+.ad-divider::before,.ad-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.ad-items-grid{display:grid;gap:10px}
+.ad-items-grid.cols-2{grid-template-columns:1fr 1fr}
+.ad-item-container{overflow:hidden;border-radius:var(--radius-xs);min-height:60px;background:var(--card2);display:flex;align-items:center;justify-content:center}
+
+/* Social Bar */
+#ad-social-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:180;background:var(--glass);border-top:1px solid var(--glass-border);backdrop-filter:blur(20px);padding:10px 16px;box-shadow:0 -4px 24px rgba(0,0,0,0.08)}
+#ad-social-bar.show{display:flex;align-items:center;justify-content:center;gap:10px}
+.social-bar-label{font-size:9px;color:var(--text3);font-weight:700;letter-spacing:0.8px;text-transform:uppercase;white-space:nowrap}
+
+/* WITHDRAW INFO */
+.withdraw-info{background:var(--accent-soft);border:1px solid rgba(59,91,245,0.15);border-radius:var(--radius-sm);padding:13px 15px;font-size:12px;color:var(--accent);line-height:1.7;font-weight:400}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:36px 16px;color:var(--text3)}
+.empty-state svg{margin:0 auto 12px;opacity:0.3}
+.empty-state p{font-size:13px;font-weight:500}
+
+/* SKELETON */
+.skeleton{background:linear-gradient(90deg,var(--card2) 25%,var(--border) 50%,var(--card2) 75%);background-size:200% 100%;animation:shimmer 1.6s infinite;border-radius:10px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* THEME TOGGLE */
+.ti-light{display:block}.ti-dark{display:none}
+html.dark .ti-light{display:none}html.dark .ti-dark{display:block}
+
+/* PULSE DOT */
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;position:relative}
+.pulse::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--green);animation:pulse-ring 2s infinite}
+@keyframes pulse-ring{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(2.2)}}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{display:flex;gap:13px;align-items:flex-start}
+.step-num{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:var(--accent-soft);color:var(--accent)}
+.step-text{font-size:13px;color:var(--text2);line-height:1.6;padding-top:3px}
+
+/* REFER STATS */
+.refer-stat{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}
+.refer-stat:last-child{border-bottom:none}
+.refer-stat .label{color:var(--text2);font-weight:400}
+.refer-stat .value{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:var(--text1)}
+.refer-stat .value.gold{color:var(--gold)}
+
+/* MESSAGE ITEMS */
+.msg-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+.msg-item:last-child{border-bottom:none}
+.msg-icon{width:36px;height:36px;border-radius:10px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--accent);border:1px solid var(--border)}
+.msg-body-title{font-size:13px;font-weight:700;color:var(--text1);display:flex;align-items:center;gap:7px}
+.msg-meta{font-size:10px;color:var(--text3);margin-top:2px;font-weight:400}
+.msg-body{font-size:13px;color:var(--text2);margin-top:6px;line-height:1.6}
+
+/* WELCOME ROW */
+.welcome-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:4px 2px}
+.welcome-text{font-size:13px;font-weight:400;color:var(--text2)}
+.welcome-text strong{font-weight:700;color:var(--text1)}
+
+/* QUICK ACTIONS */
+.quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.quick-action{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 10px;text-align:center;cursor:pointer;transition:all var(--transition);box-shadow:var(--shadow-sm)}
+.quick-action:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.qa-icon{width:38px;height:38px;border-radius:10px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent)}
+.qa-label{font-size:11px;font-weight:600;color:var(--text2)}
+
+/* WITHDRAW METHOD CARD */
+.method-card{background:var(--card2);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px 16px;cursor:pointer;transition:all var(--transition);display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.method-card.selected{border-color:var(--accent);background:var(--accent-soft)}
+.method-card:hover{border-color:var(--accent)}
+.method-icon{width:40px;height:40px;border-radius:10px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;border:1px solid var(--border)}
+.method-info{flex:1}
+.method-name{font-size:13px;font-weight:700;color:var(--text1)}
+.method-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.method-fee{font-size:11px;color:var(--gold);font-weight:600}
+.method-selector{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;transition:all var(--transition);display:flex;align-items:center;justify-content:center}
+.method-card.selected .method-selector{background:var(--accent);border-color:var(--accent)}
+.method-card.selected .method-selector::after{content:'';width:7px;height:7px;border-radius:50%;background:#fff}
+
+/* TASK NOTE BOX */
+.task-note-box{background:var(--gold-soft);border:1px solid rgba(212,135,10,0.22);border-radius:var(--radius-sm);padding:13px 15px;margin-bottom:14px}
+.task-note-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--gold);margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.task-note-text{font-size:13px;color:var(--text2);line-height:1.65}
+
+/* ADS OFF PAGE */
+.ads-off-banner{background:linear-gradient(135deg,#0D1228,#1530A8);border-radius:22px;padding:22px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden}
+.ads-off-banner::before{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;border-radius:50%;background:rgba(91,120,248,0.12)}
+.ads-off-banner-title{font-size:18px;font-weight:800;letter-spacing:-0.5px;margin-bottom:5px}
+.ads-off-banner-sub{font-size:12px;opacity:0.7;line-height:1.55}
+
+.ads-countdown{background:var(--card);border:1.5px solid var(--accent);border-radius:var(--radius);padding:16px;margin-bottom:14px;text-align:center}
+.ads-countdown-label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px}
+.ads-countdown-time{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;color:var(--accent);letter-spacing:2px}
+.ads-countdown-sub{font-size:11px;color:var(--text3);margin-top:4px}
+
+.ads-plan-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all var(--transition)}
+.ads-plan-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.ads-plan-icon{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--accent-soft),rgba(91,120,248,0.05));display:flex;align-items:center;justify-content:center;border:1px solid var(--border);flex-shrink:0;color:var(--accent)}
+.ads-plan-info{flex:1}
+.ads-plan-duration{font-size:15px;font-weight:800;color:var(--text1);letter-spacing:-0.3px}
+.ads-plan-desc{font-size:11px;color:var(--text3);margin-top:2px}
+.ads-plan-price{font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:var(--accent);text-align:right}
+.ads-plan-price-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;text-align:right;margin-top:2px}
+
+/* BANNED STATE */
+.banned-overlay{position:fixed;inset:0;z-index:3000;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.banned-icon{width:72px;height:72px;border-radius:20px;background:var(--red-soft);border:2px solid var(--red);display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:var(--red)}
+.banned-title{font-size:20px;font-weight:800;color:var(--text1);margin-bottom:8px}
+.banned-sub{font-size:13px;color:var(--text3);line-height:1.65;max-width:280px}
+
+@media(max-width:380px){
+  .bal-amount{font-size:29px}
+  .btn{padding:9px 12px;font-size:12px}
+  .stats-grid{gap:8px}
+}
+</style>
+</head>
+<body>
+
+<!-- BANNED OVERLAY (hidden by default) -->
+<div id="banned-overlay" class="banned-overlay" style="display:none;">
+  <div class="banned-icon">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+    </svg>
+  </div>
+  <div class="banned-title">Account Suspended</div>
+  <div class="banned-sub">Your account has been suspended by the administrator. Please contact support for assistance.</div>
+</div>
+
+<!-- LOADING -->
+<div id="loading-overlay">
+  <div class="load-gmail-icon">
+    <svg viewBox="0 0 48 48" fill="none">
+      <path d="M8 12l16 11L40 12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <rect x="6" y="10" width="36" height="28" rx="4" stroke="#fff" stroke-width="2.5" fill="none" opacity="0.7"/>
+      <path d="M6 14l16 11a4 4 0 0 0 4 0L42 14" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+    </svg>
+  </div>
+  <div class="load-brand">Gmail<em>Market</em></div>
+  <div class="load-sub">Earn USDT &bull; Sell Accounts &bull; Get Paid</div>
+  <div class="load-progress"><div class="load-progress-fill"></div></div>
+  <div class="load-dots">
+    <div class="load-dot"></div>
+    <div class="load-dot"></div>
+    <div class="load-dot"></div>
+  </div>
+</div>
+
+<!-- TOAST STACK -->
+<div id="toast-stack"></div>
+
+<!-- HEADER -->
+<header id="header">
+  <div class="header-left">
+    <button class="icon-btn" id="menuBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="16" height="12" viewBox="0 0 24 18" fill="none">
+          <path d="M2 2l10 7L22 2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="1" y="1" width="22" height="16" rx="3" stroke="#fff" stroke-width="2" fill="none" opacity="0.6"/>
+        </svg>
+      </div>
+      Gmail<em>Market</em>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="icon-btn" onclick="navigateTo('messages')" style="position:relative;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+      <span class="notif-dot" id="notifDot"></span>
+    </button>
+    <button class="icon-btn" id="themeBtn">
+      <svg class="ti-light" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <svg class="ti-dark" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- OVERLAY -->
+<div id="overlay"></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-head">
+    <div class="user-chip">
+      <div class="avatar" id="sidebarAvatar">U</div>
+      <div>
+        <div class="user-name" id="sidebarName">Loading...</div>
+        <div class="user-sub">Member</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="closeSidebarBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Menu</div>
+
+    <!-- Ads Off Button - above Dashboard -->
+    <div class="nav-item" onclick="navigateTo('adsoff')" style="background:linear-gradient(135deg,rgba(59,91,245,0.12),rgba(91,120,248,0.06));border:1px solid var(--border);margin-bottom:6px;">
+      <div class="nav-icon" style="background:var(--accent-soft);">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+          <line x1="1" y1="1" x2="23" y2="23"/>
+        </svg>
+      </div>
+      <span class="nav-item-label" style="font-weight:700;color:var(--accent);">Ads Off</span>
+      <span style="font-size:9px;background:var(--accent);color:#fff;padding:2px 7px;border-radius:99px;font-weight:700;">PRO</span>
+    </div>
+
+    <div class="nav-item active" onclick="navigateTo('dashboard')">
+      <div class="nav-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+      </div>
+      <span class="nav-item-label">Dashboard</span>
+    </div>
+
+    <div class="nav-item" onclick="navigateTo('sell')">
+      <div class="nav-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/>
+        </svg>
+      </div>
+      <span class="nav-item-label">Sell Accounts</span>
+    </div>
+
+    <div class="nav-item" onclick="navigateTo('refer')">
+      <div class="nav-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <span class="nav-item-label">Refer &amp; Earn</span>
+    </div>
+
+    <div class="nav-item" onclick="navigateTo('wallet')">
+      <div class="nav-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h.01"/>
+        </svg>
+      </div>
+      <span class="nav-item-label">Wallet &amp; Withdraw</span>
+    </div>
+
+    <div class="nav-item" onclick="navigateTo('history')">
+      <div class="nav-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <span class="nav-item-label">Transaction History</span>
+    </div>
+
+    <div class="nav-item" onclick="navigateTo('messages')">
+      <div class="nav-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <span class="nav-item-label">Admin Messages</span>
+      <span id="msgNavBadge" class="nav-badge" style="display:none;">0</span>
+    </div>
+
+    <div class="nav-divider"></div>
+    <div class="nav-group-label">Connect</div>
+
+    <a class="nav-item" href="https://t.me/GmailMarketBot" target="_blank">
+      <div class="nav-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 3L9 15M21 3l-7 18-5-8-8-5 18-7z"/>
+        </svg>
+      </div>
+      <span class="nav-item-label">Telegram Channel</span>
+    </a>
+
+    <a class="nav-item" href="https://t.me/GmailMarketBot" target="_blank">
+      <div class="nav-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <span class="nav-item-label">Support &amp; Help</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-ad-zone" id="sidebarAdZone">
+    <span class="ad-label-badge">Sponsored</span>
+    <div id="sidebarAdContent"></div>
+  </div>
+
+  <div class="sidebar-footer">GmailMarket v2.0 &bull; Earn USDT Daily</div>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+
+  <!-- DASHBOARD -->
+  <section class="page active" id="page-dashboard">
+    <div class="welcome-row">
+      <div class="welcome-text">Welcome back, <strong id="welcomeName">User</strong></div>
+      <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--green);font-weight:600;">
+        <span class="pulse"></span> Live
+      </div>
+    </div>
+
+    <div class="balance-card">
+      <div class="orb"></div>
+      <div class="bal-top">
+        <div class="bal-label">Total Balance</div>
+        <div class="bal-live">USDT</div>
+      </div>
+      <div class="bal-amount" id="dashBalance">
+        <span class="skeleton" style="display:inline-block;width:140px;height:40px;">&nbsp;</span>
+      </div>
+      <div class="bal-sub">Available for withdrawal</div>
+      <div class="bal-actions">
+        <button class="btn btn-glass" onclick="navigateTo('wallet')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7-7 7 7"/></svg>
+          Withdraw
+        </button>
+        <button class="btn btn-glass" onclick="navigateTo('sell')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          Sell Now
+        </button>
+        <button class="btn btn-glass" onclick="navigateTo('refer')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Refer
+        </button>
+      </div>
+    </div>
+
+    <div class="stats-grid mt">
+      <div class="stat-card">
+        <div class="stat-val" id="statPending">—</div>
+        <div class="stat-lbl">Pending</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statPaid">—</div>
+        <div class="stat-lbl">Paid Out</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statTotal">—</div>
+        <div class="stat-lbl">Submitted</div>
+      </div>
+    </div>
+
+    <div class="card mt">
+      <div class="section-title">
+        <span class="accent-line"></span>
+        Available Tasks
+        <span class="pulse" style="margin-left:2px;"></span>
+        <span style="margin-left:auto;font-size:11px;font-weight:500;color:var(--text3);" id="tasksTotalReward"></span>
+      </div>
+      <div class="tasks-stack" id="availableTasksList">
+        <div class="skeleton" style="height:68px;border-radius:14px;">&nbsp;</div>
+        <div class="skeleton" style="height:68px;border-radius:14px;">&nbsp;</div>
+      </div>
+    </div>
+
+    <div id="adDashboardContainer"></div>
+  </section>
+
+  <!-- SELL ACCOUNTS -->
+  <section class="page" id="page-sell">
+    <div class="section-title" style="margin-bottom:16px;"><span class="accent-line"></span>Sell Accounts</div>
+
+    <div class="card mt" style="margin-top:0;">
+      <div class="section-title">Select Task Type</div>
+      <div class="form-group" style="margin-bottom:0;">
+        <select class="form-input form-select" id="sellTaskTypeSelect" onchange="onSellTaskTypeChange()">
+          <option value="">— Loading tasks... —</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card mt" id="sellTaskDetailsCard" style="display:none;">
+      <div class="section-title"><span class="accent-line"></span><span id="sellTaskTitle">Task Details</span></div>
+      <div style="display:flex;gap:10px;margin-bottom:16px;">
+        <div style="flex:1;background:var(--gold-soft);border:1px solid rgba(212,135,10,0.18);border-radius:var(--radius-sm);padding:12px;text-align:center;">
+          <div style="font-size:10px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">Reward</div>
+          <div style="font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:var(--gold);margin-top:3px;" id="sellTaskReward">—</div>
+        </div>
+        <div style="flex:1;background:var(--accent-soft);border:1px solid rgba(59,91,245,0.13);border-radius:var(--radius-sm);padding:12px;text-align:center;">
+          <div style="font-size:10px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">Review Time</div>
+          <div style="font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:var(--accent);margin-top:3px;" id="sellTaskTime">—</div>
+        </div>
+      </div>
+      <!-- Admin note box (shown only if task has a note) -->
+      <div class="task-note-box" id="sellTaskNoteBox" style="display:none;">
+        <div class="task-note-label">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Admin Note
+        </div>
+        <div class="task-note-text" id="sellTaskNoteText"></div>
+      </div>
+      <div id="sellDynamicFields"></div>
+      <button class="btn btn-primary btn-block" onclick="submitSellTask()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Submit for Review
+      </button>
+    </div>
+
+    <div class="card mt">
+      <div class="section-title"><span class="accent-line"></span>How It Works</div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Select the task type and fill in your account details carefully.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">Our team verifies your submission within the stated review time.</div></div>
+        <div class="step"><div class="step-num" style="background:var(--gold-soft);color:var(--gold);">3</div><div class="step-text">Once approved, USDT is instantly credited to your wallet balance.</div></div>
+      </div>
+    </div>
+
+    <div id="adSellContainer"></div>
+  </section>
+
+  <!-- REFER & EARN -->
+  <section class="page" id="page-refer">
+    <div class="section-title" style="margin-bottom:16px;"><span class="accent-line"></span>Refer &amp; Earn</div>
+
+    <div class="balance-card gold-variant">
+      <div class="orb"></div>
+      <div class="bal-top">
+        <div class="bal-label">Referral Earnings</div>
+        <div class="bal-live">USDT</div>
+      </div>
+      <div class="bal-amount" id="refEarningsDisplay">0.00 USDT</div>
+      <div class="bal-sub">From <span id="refCountDisplay">0</span> verified referrals</div>
+    </div>
+
+    <div class="card mt">
+      <div class="section-title"><span class="accent-line"></span>Your Referral Link</div>
+      <div class="ref-box">
+        <span class="ref-link" id="refLinkDisplay">Loading...</span>
+        <button class="btn btn-outline btn-sm" onclick="copyReferral()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          Copy
+        </button>
+      </div>
+      <button class="btn btn-gold btn-block" style="margin-top:10px;" onclick="shareReferral()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M21 3L9 15M21 3l-7 18-5-8-8-5 18-7z"/>
+        </svg>
+        Share via Telegram
+      </button>
+    </div>
+
+    <div class="card mt">
+      <div class="section-title"><span class="accent-line"></span>Commission Rate</div>
+      <div class="info-box blue" id="refCommissionInfo">Loading commission rate...</div>
+    </div>
+
+    <div class="card mt">
+      <div class="section-title"><span class="accent-line"></span>Referral Statistics</div>
+      <div class="refer-stat"><span class="label">Total Referred</span><span class="value" id="refStatTotal">0</span></div>
+      <div class="refer-stat"><span class="label">Verified Referrals</span><span class="value" id="refStatVerified">0</span></div>
+      <div class="refer-stat"><span class="label">Commission Rate</span><span class="value gold" id="refStatRate">—%</span></div>
+      <div class="refer-stat"><span class="label">Total Earned</span><span class="value gold" id="refStatEarned">0.00 USDT</span></div>
+    </div>
+
+    <div class="card mt">
+      <div class="section-title"><span class="accent-line"></span>How Referrals Work</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.75;font-weight:400;">
+        Share your unique link. When a friend joins and submits a verified account, you automatically earn a commission percentage of their reward — credited instantly to your wallet. No limit on referrals.
+      </div>
+    </div>
+
+    <div id="adReferContainer"></div>
+  </section>
+
+  <!-- WALLET -->
+  <section class="page" id="page-wallet">
+    <div class="section-title" style="margin-bottom:16px;"><span class="accent-line"></span>Wallet &amp; Withdraw</div>
+
+    <div class="balance-card">
+      <div class="orb"></div>
+      <div class="bal-top">
+        <div class="bal-label">Available Balance</div>
+        <div class="bal-live">USDT</div>
+      </div>
+      <div class="bal-amount" id="walletBalDisplay">0.00 USDT</div>
+      <div class="bal-sub">Withdrawable amount</div>
+    </div>
+
+    <div class="card mt">
+      <div class="section-title"><span class="accent-line"></span>Select Withdrawal Method</div>
+      <div id="withdrawMethodsList">
+        <div class="skeleton" style="height:60px;border-radius:14px;margin-bottom:8px;">&nbsp;</div>
+        <div class="skeleton" style="height:60px;border-radius:14px;">&nbsp;</div>
+      </div>
+    </div>
+
+    <div class="card mt" id="withdrawFormCard" style="display:none;">
+      <div class="section-title"><span class="accent-line"></span>Withdrawal Details</div>
+      <div id="withdrawDynamicFields"></div>
+      <div class="form-group">
+        <label class="form-label">Amount (USDT)</label>
+        <input type="number" class="form-input" id="withdrawAmount" placeholder="Enter amount" min="2" step="0.01" />
+      </div>
+      <div class="withdraw-info mt" id="withdrawInfoBox">
+        Minimum withdrawal: <strong>2.00 USDT</strong>. Processing time: 24-48 hours.
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="submitWithdrawal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7-7 7 7"/></svg>
+        Submit Withdrawal Request
+      </button>
+    </div>
+
+    <div id="adWalletContainer"></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="page" id="page-history">
+    <div class="section-title" style="margin-bottom:16px;"><span class="accent-line"></span>Transaction History</div>
+
+    <div class="filter-row">
+      <button class="filter-pill active" onclick="filterHistory('all',this)">All</button>
+      <button class="filter-pill" onclick="filterHistory('pending',this)">Pending</button>
+      <button class="filter-pill" onclick="filterHistory('paid',this)">Paid</button>
+      <button class="filter-pill" onclick="filterHistory('rejected',this)">Rejected</button>
+    </div>
+
+    <div class="card">
+      <div style="overflow-x:auto;">
+        <table class="history-table" id="historyTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Amount</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="5"><div class="skeleton" style="height:38px;margin:4px 0;">&nbsp;</div></td></tr>
+            <tr><td colspan="5"><div class="skeleton" style="height:38px;margin:4px 0;">&nbsp;</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="adHistoryContainer"></div>
+  </section>
+
+  <!-- MESSAGES -->
+  <section class="page" id="page-messages">
+    <div class="section-title" style="margin-bottom:16px;"><span class="accent-line"></span>Admin Messages</div>
+    <div class="card" id="messagesContainer">
+      <div class="skeleton" style="height:68px;margin-bottom:8px;">&nbsp;</div>
+      <div class="skeleton" style="height:68px;">&nbsp;</div>
+    </div>
+    <div id="adMessagesContainer"></div>
+  </section>
+
+  <!-- ADS OFF PAGE -->
+  <section class="page" id="page-adsoff">
+    <div class="section-title" style="margin-bottom:16px;"><span class="accent-line"></span>Ads Off Plans</div>
+
+    <div class="ads-off-banner">
+      <div class="ads-off-banner-title">Ad-Free Experience</div>
+      <div class="ads-off-banner-sub">Remove all advertisements from your account. Choose a plan that fits your needs and pay from your wallet balance.</div>
+    </div>
+
+    <!-- Countdown (shown if user has active ads-off) -->
+    <div class="ads-countdown" id="adsCountdownBox" style="display:none;">
+      <div class="ads-countdown-label">Ads Off Active — Expires In</div>
+      <div class="ads-countdown-time" id="adsCountdownTimer">--:--:--</div>
+      <div class="ads-countdown-sub" id="adsCountdownSub">Your ads-free period is active</div>
+    </div>
+
+    <div class="section-title"><span class="accent-line"></span>Available Plans</div>
+    <div id="adsPlansList">
+      <div class="skeleton" style="height:80px;border-radius:18px;margin-bottom:10px;">&nbsp;</div>
+      <div class="skeleton" style="height:80px;border-radius:18px;margin-bottom:10px;">&nbsp;</div>
+      <div class="skeleton" style="height:80px;border-radius:18px;">&nbsp;</div>
+    </div>
+
+    <div class="card mt" style="margin-top:14px;">
+      <div class="section-title"><span class="accent-line"></span>How It Works</div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Choose a plan. The cost is deducted from your main wallet balance.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">All ads are instantly hidden across the entire website for the plan duration.</div></div>
+        <div class="step"><div class="step-num" style="background:var(--gold-soft);color:var(--gold);">3</div><div class="step-text">When the plan expires, ads will automatically resume on your account.</div></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Social Bar Ad -->
+<div id="ad-social-bar">
+  <span class="social-bar-label">Sponsored</span>
+  <div id="adSocialBarContent" style="flex:1;display:flex;align-items:center;justify-content:center;"></div>
+</div>
+
+<script>
+/* ================================================================
+   CONFIG
+   ================================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCAx9ghOGt_Vu3Bp0MbnRARBJNS0zcmJHU",
+  authDomain: "ranger-shop.firebaseapp.com",
+  databaseURL: "https://ranger-shop-default-rtdb.firebaseio.com",
+  projectId: "ranger-shop",
+  storageBucket: "ranger-shop.firebasestorage.app",
+  messagingSenderId: "354756499093",
+  appId: "1:354756499093:web:6671322c203a4e06106d9c"
+};
+
+const BOT_USERNAME = 'CameraAccessV2Bot';
+const BOT_TOKEN = '8631287071:AAHtoQW6TGzugIfo1WclQDP0UDKpjR5Jgj0';       // Replace with your bot token
+const ADMIN_ID = '7032762364';     // Replace with admin Telegram ID
+const MIN_WITHDRAWAL = 2.00;
+
+firebase.initializeApp(FIREBASE_CONFIG);
+const db = firebase.database();
+
+/* ================================================================
+   APP STATE
+   ================================================================ */
+const S = {
+  userId: null,
+  userName: 'User',
+  balance: 0,
+  referralEarnings: 0,
+  referralCount: 0,
+  referralVerified: 0,
+  tasks: [],
+  withdrawals: [],
+  messages: [],
+  availableTasks: [],
+  withdrawMethods: [],
+  adConfig: {},
+  adsPlan: null,       // { expiresAt: timestamp }
+  adsPlans: [],        // Admin-defined ads-off plans
+  referralCommission: 10,
+  historyFilter: 'all',
+  selectedWithdrawMethod: null,
+  injectedAds: {},
+  adsOffActive: false,
+};
+
+let adsCountdownInterval = null;
+
+/* ================================================================
+   SEND TELEGRAM NOTIFICATION
+   ================================================================ */
+async function sendTelegramNotif(chatId, text) {
+  if (!BOT_TOKEN || BOT_TOKEN === 'YOUR_BOT_TOKEN_HERE') return;
+  try {
+    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' })
+    });
+  } catch(e) { console.warn('Telegram notify failed:', e); }
+}
+
+/* ================================================================
+   TELEGRAM INIT
+   ================================================================ */
+function initTelegram() {
+  try {
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready(); tg.expand();
+      const user = tg.initDataUnsafe?.user;
+      if (user) {
+        S.userId = String(user.id);
+        S.userName = user.first_name + (user.last_name ? ' ' + user.last_name : '');
+      }
+    }
+  } catch(e) {}
+  if (!S.userId) {
+    S.userId = localStorage.getItem('demoUserId') || (() => {
+      const id = 'demo_' + Math.random().toString(36).substr(2,8);
+      localStorage.setItem('demoUserId', id);
+      return id;
+    })();
+    S.userName = 'Demo User';
+  }
+  updateUserUI();
+}
+
+function updateUserUI() {
+  const initial = S.userName.charAt(0).toUpperCase();
+  setEl('sidebarAvatar', initial);
+  setEl('sidebarName', S.userName);
+  setEl('welcomeName', S.userName.split(' ')[0]);
+  const refUrl = `https://t.me/${BOT_USERNAME}?start=${S.userId}`;
+  const el = document.getElementById('refLinkDisplay');
+  if(el) el.textContent = refUrl;
+}
+
+/* ================================================================
+   FIREBASE LISTENERS
+   ================================================================ */
+function setupListeners() {
+  // User node
+  db.ref(`users/${S.userId}`).on('value', snap => {
+    const d = snap.val() || {};
+
+    // Check if banned
+    if (d.banned === true) {
+      document.getElementById('banned-overlay').style.display = 'flex';
+      return;
+    }
+
+    S.balance = d.balance || 0;
+    S.referralEarnings = d.referralEarnings || 0;
+    S.referralCount = d.referralCount || 0;
+    S.referralVerified = d.referralVerified || 0;
+    S.adsPlan = d.adsPlan || null;
+
+    updateBalanceUI();
+    updateReferUI();
+    checkAdsOffStatus();
+  });
+
+  // Tasks (only task submissions — no ledger)
+  db.ref(`tasks/${S.userId}`).on('value', snap => {
+    const d = snap.val() || {};
+    S.tasks = Object.entries(d).map(([id,v]) => ({id,...v}));
+    S.tasks.sort((a,b) => (b.createdAt||0)-(a.createdAt||0));
+    updateStats();
+    renderHistory();
+  });
+
+  // Withdrawals (only withdrawal requests — no ledger)
+  db.ref(`withdrawals/${S.userId}`).on('value', snap => {
+    const d = snap.val() || {};
+    S.withdrawals = Object.entries(d).map(([id,v]) => ({id,...v}));
+    S.withdrawals.sort((a,b) => (b.createdAt||0)-(a.createdAt||0));
+    renderHistory();
+  });
+
+  // Messages
+  db.ref(`messages/${S.userId}`).on('value', snap => {
+    const d = snap.val() || {};
+    S.messages = Object.entries(d).map(([id,v]) => ({id,...v}));
+    S.messages.sort((a,b) => (b.timestamp||0)-(a.timestamp||0));
+    renderMessages();
+    updateNotifBadge();
+  });
+
+  // Available tasks config
+  db.ref('config/tasks').on('value', snap => {
+    const d = snap.val() || {};
+    S.availableTasks = Object.entries(d).map(([id,v]) => ({id,...v}));
+    renderAvailableTasks();
+    populateSellDropdown();
+  });
+
+  // Withdrawal methods config
+  db.ref('config/withdrawMethods').on('value', snap => {
+    const d = snap.val() || {};
+    S.withdrawMethods = Object.entries(d).map(([id,v]) => ({id,...v}));
+    renderWithdrawMethods();
+  });
+
+  // Ads config
+  db.ref('config/ads').on('value', snap => {
+    S.adConfig = snap.val() || {};
+    applyAdSettings();
+  });
+
+  // Referral commission
+  db.ref('config/referralCommission').on('value', snap => {
+    S.referralCommission = snap.val() || 10;
+    updateReferUI();
+  });
+
+  // Ads-off plans (admin-defined)
+  db.ref('config/adsPlans').on('value', snap => {
+    const d = snap.val() || {};
+    S.adsPlans = Object.entries(d).map(([id,v]) => ({id,...v}));
+    S.adsPlans.sort((a,b) => (a.price||0)-(b.price||0));
+    renderAdsPlans();
+  });
+
+  // Listen for new user registration with referral (from bot)
+  // When bot writes users/{newUserId} with referredBy field, update referrer count
+  db.ref('users').on('child_added', snap => {
+    const userData = snap.val();
+    if (!userData) return;
+    const newUserId = snap.key;
+    const referredBy = userData.referredBy;
+    // If this new user was referred by current user, increment our count
+    if (referredBy && referredBy === S.userId && newUserId !== S.userId) {
+      // Count is managed server-side via bot, but we can trigger a refresh
+    }
+  });
+}
+
+/* ================================================================
+   ENSURE USER NODE
+   ================================================================ */
+async function ensureUserNode() {
+  const snap = await db.ref(`users/${S.userId}`).once('value');
+  if (!snap.exists()) {
+    // New user — check for referral param from URL
+    const refId = getUrlParam('start');
+    const userData = {
+      name: S.userName,
+      balance: 0,
+      referralEarnings: 0,
+      referralCount: 0,
+      referralVerified: 0,
+      joinedAt: firebase.database.ServerValue.TIMESTAMP
+    };
+    if (refId && refId !== S.userId) {
+      userData.referredBy = refId;
+    }
+    await db.ref(`users/${S.userId}`).set(userData);
+
+    // If referred, increment referrer's count
+    if (refId && refId !== S.userId) {
+      await db.ref(`users/${refId}/referralCount`).transaction(n => (n || 0) + 1);
+    }
+  } else {
+    // Existing user — check if bot has updated referredBy that we need to process
+    const d = snap.val();
+    if (d.banned === true) {
+      document.getElementById('banned-overlay').style.display = 'flex';
+    }
+  }
+}
+
+function getUrlParam(key) {
+  try { return new URLSearchParams(window.location.search).get(key); } catch(e) { return null; }
+}
+
+/* ================================================================
+   UI UPDATES
+   ================================================================ */
+function updateBalanceUI() {
+  const fmt = n => (parseFloat(n)||0).toFixed(2) + ' USDT';
+  setEl('dashBalance', fmt(S.balance));
+  setEl('walletBalDisplay', fmt(S.balance));
+}
+
+function updateReferUI() {
+  const fmt = n => (parseFloat(n)||0).toFixed(2) + ' USDT';
+  setEl('refEarningsDisplay', fmt(S.referralEarnings));
+  setEl('refCountDisplay', S.referralVerified);
+  setEl('refStatTotal', S.referralCount);
+  setEl('refStatVerified', S.referralVerified);
+  setEl('refStatEarned', fmt(S.referralEarnings));
+  setEl('refStatRate', S.referralCommission + '%');
+  const el = document.getElementById('refCommissionInfo');
+  if (el) el.innerHTML = `You earn <strong>${S.referralCommission}%</strong> of every reward your referral earns. This rate is set by admin and may change.`;
+}
+
+function updateStats() {
+  const pending = S.tasks.filter(t => t.status === 'pending').length;
+  const paid = S.tasks.filter(t => t.status === 'paid').length;
+  setEl('statPending', pending);
+  setEl('statPaid', paid);
+  setEl('statTotal', S.tasks.length);
+}
+
+function setEl(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+/* ================================================================
+   ADS OFF
+   ================================================================ */
+function checkAdsOffStatus() {
+  const plan = S.adsPlan;
+  const now = Date.now();
+  const box = document.getElementById('adsCountdownBox');
+
+  if (plan && plan.expiresAt && plan.expiresAt > now) {
+    S.adsOffActive = true;
+    if (box) box.style.display = 'block';
+    startCountdown(plan.expiresAt);
+    hideAllAds();
+  } else {
+    S.adsOffActive = false;
+    if (box) box.style.display = 'none';
+    if (adsCountdownInterval) { clearInterval(adsCountdownInterval); adsCountdownInterval = null; }
+    applyAdSettings();
+  }
+}
+
+function startCountdown(expiresAt) {
+  if (adsCountdownInterval) clearInterval(adsCountdownInterval);
+  function update() {
+    const remaining = expiresAt - Date.now();
+    if (remaining <= 0) {
+      clearInterval(adsCountdownInterval);
+      setEl('adsCountdownTimer', '00:00:00');
+      setEl('adsCountdownSub', 'Ads-free period has ended');
+      S.adsOffActive = false;
+      applyAdSettings();
+      document.getElementById('adsCountdownBox').style.display = 'none';
+      return;
+    }
+    const d = Math.floor(remaining / 86400000);
+    const h = Math.floor((remaining % 86400000) / 3600000);
+    const m = Math.floor((remaining % 3600000) / 60000);
+    const s = Math.floor((remaining % 60000) / 1000);
+    const timerStr = d > 0
+      ? `${d}d ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`
+      : `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    setEl('adsCountdownTimer', timerStr);
+    const expDate = new Date(expiresAt).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+    setEl('adsCountdownSub', `Active until ${expDate}`);
+  }
+  update();
+  adsCountdownInterval = setInterval(update, 1000);
+}
+
+function hideAllAds() {
+  const adContainers = ['adDashboardContainer','adSellContainer','adReferContainer','adWalletContainer','adHistoryContainer','adMessagesContainer','sidebarAdZone'];
+  adContainers.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = '';
+  });
+  const bar = document.getElementById('ad-social-bar');
+  if (bar) bar.classList.remove('show');
+}
+
+function renderAdsPlans() {
+  const container = document.getElementById('adsPlansList');
+  if (!container) return;
+
+  let plans = S.adsPlans.filter(p => p.active !== false);
+
+  // Default plans if admin hasn't set any
+  if (!plans.length) {
+    plans = [
+      { id: 'p1', duration: '24 hours', days: 1, price: 1, desc: 'Remove all ads for 24 hours' },
+      { id: 'p2', duration: '10 days', days: 10, price: 5, desc: 'Remove all ads for 10 days' },
+      { id: 'p3', duration: '30 days', days: 30, price: 15, desc: 'Remove all ads for 30 days' },
+    ];
+  }
+
+  const icons = [
+    `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+    `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+    `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>`,
+  ];
+
+  container.innerHTML = plans.map((p, i) => `
+    <div class="ads-plan-card" onclick="purchaseAdsPlan('${p.id}', ${p.days || 1}, ${p.price || 1})">
+      <div class="ads-plan-icon">${icons[i % icons.length]}</div>
+      <div class="ads-plan-info">
+        <div class="ads-plan-duration">${p.duration || p.days + ' Day(s)'}</div>
+        <div class="ads-plan-desc">${p.desc || 'Ad-free experience'}</div>
+      </div>
+      <div>
+        <div class="ads-plan-price">$${(parseFloat(p.price) || 0).toFixed(2)}</div>
+        <div class="ads-plan-price-lbl">USDT</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function purchaseAdsPlan(planId, days, price) {
+  if (S.balance < price) {
+    showToast('Insufficient balance for this plan.', 'error');
+    return;
+  }
+
+  const now = Date.now();
+  // If user already has active plan, extend from expiry; else from now
+  const currentExpiry = (S.adsPlan && S.adsPlan.expiresAt > now) ? S.adsPlan.expiresAt : now;
+  const newExpiry = currentExpiry + (days * 86400000);
+
+  try {
+    await db.ref(`users/${S.userId}/balance`).transaction(b => Math.max(0,(b||0)-price));
+    await db.ref(`users/${S.userId}/adsPlan`).set({ expiresAt: newExpiry, activatedAt: now, days, price });
+    showToast(`Ads Off activated for ${days} day(s)!`, 'success');
+    sendTelegramNotif(S.userId, `<b>Ads-Free Activated</b>\n\nYou have successfully activated the ${days}-day ad-free plan.\n\nCost deducted: $${price.toFixed(2)} USDT\nExpires: ${new Date(newExpiry).toLocaleDateString()}`);
+  } catch(e) {
+    showToast('Purchase failed. Please try again.', 'error');
+  }
+}
+
+/* ================================================================
+   AVAILABLE TASKS
+   ================================================================ */
+function renderAvailableTasks() {
+  const container = document.getElementById('availableTasksList');
+  if (!container) return;
+  const active = S.availableTasks.filter(t => t.active !== false);
+  if (!active.length) {
+    container.innerHTML = `<div class="empty-state"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/></svg><p>No tasks available right now</p></div>`;
+    return;
+  }
+  const totalReward = active.reduce((s,t) => s + (parseFloat(t.reward)||0), 0);
+  const rewardEl = document.getElementById('tasksTotalReward');
+  if (rewardEl) rewardEl.textContent = `Up to ${totalReward.toFixed(2)} USDT`;
+
+  container.innerHTML = active.map(t => `
+    <div class="task-card" onclick="goToSell('${t.id}')">
+      <div class="task-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/>
+        </svg>
+      </div>
+      <div class="task-info">
+        <div class="task-title">${t.title || t.id}</div>
+        <div class="task-meta">Review: ${t.reviewTime || '24h'} &bull; ${(t.fields||[]).length} field(s)</div>
+      </div>
+      <div class="task-reward">
+        <div class="task-reward-val">${(parseFloat(t.reward)||0).toFixed(2)}</div>
+        <div class="task-reward-lbl">USDT</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ================================================================
+   SELL PAGE
+   ================================================================ */
+function populateSellDropdown() {
+  const sel = document.getElementById('sellTaskTypeSelect');
+  if (!sel) return;
+  const active = S.availableTasks.filter(t => t.active !== false);
+  sel.innerHTML = '<option value="">— Select task type —</option>' +
+    active.map(t => `<option value="${t.id}">${t.title || t.id} — ${(parseFloat(t.reward)||0).toFixed(2)} USDT</option>`).join('');
+}
+
+function goToSell(taskId) {
+  navigateTo('sell');
+  setTimeout(() => {
+    const sel = document.getElementById('sellTaskTypeSelect');
+    if (sel) { sel.value = taskId; onSellTaskTypeChange(); }
+  }, 120);
+}
+
+function onSellTaskTypeChange() {
+  const sel = document.getElementById('sellTaskTypeSelect');
+  const taskId = sel?.value;
+  const detailsCard = document.getElementById('sellTaskDetailsCard');
+  if (!taskId) { if(detailsCard) detailsCard.style.display = 'none'; return; }
+  const task = S.availableTasks.find(t => t.id === taskId);
+  if (!task) { if(detailsCard) detailsCard.style.display = 'none'; return; }
+
+  detailsCard.style.display = 'block';
+  setEl('sellTaskTitle', task.title || taskId);
+  setEl('sellTaskReward', (parseFloat(task.reward)||0).toFixed(2) + ' USDT');
+  setEl('sellTaskTime', task.reviewTime || '24h');
+
+  // Admin note
+  const noteBox = document.getElementById('sellTaskNoteBox');
+  const noteText = document.getElementById('sellTaskNoteText');
+  if (task.note && task.note.trim()) {
+    noteBox.style.display = 'block';
+    noteText.textContent = task.note;
+  } else {
+    noteBox.style.display = 'none';
+  }
+
+  // Dynamic fields (no notes field for user)
+  const fieldsContainer = document.getElementById('sellDynamicFields');
+  const fields = task.fields || [];
+  if (!fields.length) { fieldsContainer.innerHTML = ''; return; }
+  fieldsContainer.innerHTML = fields.map(f => {
+    if (f.type === 'select' && f.options) {
+      const opts = Array.isArray(f.options) ? f.options : Object.values(f.options);
+      return `<div class="form-group">
+        <label class="form-label">${f.label}${f.required ? ' <span style="color:var(--red)">*</span>' : ''}</label>
+        <select class="form-input form-select" id="sf_${f.id}">
+          ${opts.map(o => `<option value="${o}">${o}</option>`).join('')}
+        </select>
+      </div>`;
+    }
+    return `<div class="form-group">
+      <label class="form-label">${f.label}${f.required ? ' <span style="color:var(--red)">*</span>' : ''}</label>
+      <input type="${f.type || 'text'}" class="form-input" id="sf_${f.id}"
+        placeholder="${f.placeholder || ''}" ${f.required ? 'required' : ''} />
+    </div>`;
+  }).join('');
+}
+
+async function submitSellTask() {
+  const taskId = document.getElementById('sellTaskTypeSelect')?.value;
+  if (!taskId) { showToast('Please select a task type.', 'error'); return; }
+  const task = S.availableTasks.find(t => t.id === taskId);
+  if (!task) return;
+
+  const fields = task.fields || [];
+  const fieldData = {};
+  for (const f of fields) {
+    const el = document.getElementById('sf_' + f.id);
+    if (!el) continue;
+    if (f.required && !el.value.trim()) { showToast(`Please fill in: ${f.label}`, 'error'); return; }
+    fieldData[f.id] = el.value.trim();
+  }
+
+  const taskData = {
+    userId: S.userId,
+    taskTypeId: taskId,
+    taskTitle: task.title || taskId,
+    reward: task.reward || 0,
+    fields: fieldData,
+    status: 'pending',
+    createdAt: firebase.database.ServerValue.TIMESTAMP
+  };
+
+  try {
+    const ref = await db.ref(`tasks/${S.userId}`).push(taskData);
+    showToast('Account submitted successfully!', 'success');
+
+    // Notify admin via Telegram
+    const fieldSummary = Object.entries(fieldData).map(([k,v]) => `${k}: ${v}`).join('\n');
+    const adminMsg = `<b>New Task Submission</b>\n\nUser UID: <code>${S.userId}</code>\nName: ${S.userName}\nTask: ${task.title || taskId}\nReward: $${task.reward} USDT\n\n${fieldSummary}`;
+    sendTelegramNotif(ADMIN_ID, adminMsg);
+
+    // Notify user via Telegram
+    const userMsg = `<b>Task Submitted</b>\n\nYour task "<b>${task.title || taskId}</b>" has been submitted successfully.\n\nReward: $${task.reward} USDT\nStatus: Pending review\n\nWe will notify you once reviewed.`;
+    sendTelegramNotif(S.userId, userMsg);
+
+    navigateTo('history');
+    document.getElementById('sellTaskTypeSelect').value = '';
+    document.getElementById('sellTaskDetailsCard').style.display = 'none';
+  } catch(e) {
+    showToast('Submission failed. Please try again.', 'error');
+  }
+}
+
+/* ================================================================
+   WITHDRAWAL METHODS
+   ================================================================ */
+function renderWithdrawMethods() {
+  const container = document.getElementById('withdrawMethodsList');
+  if (!container) return;
+
+  const activeMethods = S.withdrawMethods.filter(m => m.active !== false);
+  if (!activeMethods.length) {
+    const defaults = [
+      {id:'binance', name:'Binance Pay', emoji:'', sub:'Instant transfer', minAmount:2, fee:'0%', fields:[{id:'addr',label:'Binance Pay ID / Email',placeholder:'Enter Binance Pay ID',required:true}]},
+      {id:'trc20', name:'USDT TRC-20', emoji:'', sub:'TRON network', minAmount:2, fee:'1 USDT', fields:[{id:'addr',label:'TRC-20 Wallet Address',placeholder:'Enter TRC-20 address',required:true}]},
+      {id:'bkash', name:'bKash', emoji:'', sub:'Via exchange rate', minAmount:5, fee:'2%', fields:[{id:'addr',label:'bKash Number',placeholder:'e.g. 01700000000',required:true}]},
+      {id:'nagad', name:'Nagad', emoji:'', sub:'Via exchange rate', minAmount:5, fee:'2%', fields:[{id:'addr',label:'Nagad Number',placeholder:'e.g. 01700000000',required:true}]},
+    ];
+    renderMethodCards(defaults);
+    return;
+  }
+  renderMethodCards(activeMethods);
+}
+
+function renderMethodCards(methods) {
+  const container = document.getElementById('withdrawMethodsList');
+  const methodIconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h.01"/></svg>`;
+  container.innerHTML = methods.map(m => `
+    <div class="method-card" id="method_${m.id}" onclick="selectWithdrawMethod('${m.id}')">
+      <div class="method-icon">${m.svgIcon ? m.svgIcon : methodIconSvg}</div>
+      <div class="method-info">
+        <div class="method-name">${m.name}</div>
+        <div class="method-sub">${m.sub || ''}</div>
+        ${m.fee ? `<div class="method-fee">Fee: ${m.fee}</div>` : ''}
+      </div>
+      <div class="method-selector" id="selector_${m.id}"></div>
+    </div>
+  `).join('');
+
+  if (methods.length > 0) selectWithdrawMethod(methods[0].id);
+}
+
+function selectWithdrawMethod(methodId) {
+  document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+  const card = document.getElementById('method_' + methodId);
+  if (card) card.classList.add('selected');
+
+  const allMethods = S.withdrawMethods.filter(m => m.active !== false);
+  const methods = allMethods.length ? allMethods : [
+    {id:'binance',name:'Binance Pay',sub:'Instant',minAmount:2,fee:'0%',fields:[{id:'addr',label:'Binance Pay ID / Email',placeholder:'Enter Binance Pay ID',required:true}]},
+    {id:'trc20',name:'USDT TRC-20',sub:'TRON',minAmount:2,fee:'1 USDT',fields:[{id:'addr',label:'TRC-20 Address',placeholder:'TRC-20 address',required:true}]},
+    {id:'bkash',name:'bKash',sub:'Via exchange',minAmount:5,fee:'2%',fields:[{id:'addr',label:'bKash Number',placeholder:'01700000000',required:true}]},
+    {id:'nagad',name:'Nagad',sub:'Via exchange',minAmount:5,fee:'2%',fields:[{id:'addr',label:'Nagad Number',placeholder:'01700000000',required:true}]},
+  ];
+
+  const method = methods.find(m => m.id === methodId);
+  if (!method) return;
+
+  S.selectedWithdrawMethod = method;
+  const formCard = document.getElementById('withdrawFormCard');
+  formCard.style.display = 'block';
+
+  const fieldsContainer = document.getElementById('withdrawDynamicFields');
+  const fields = method.fields || [{id:'addr',label:'Wallet Address / Account',placeholder:'Enter address',required:true}];
+  fieldsContainer.innerHTML = fields.map(f => {
+    if (f.type === 'select' && f.options) {
+      const opts = Array.isArray(f.options) ? f.options : Object.values(f.options);
+      return `<div class="form-group">
+        <label class="form-label">${f.label}${f.required?' <span style="color:var(--red)">*</span>':''}</label>
+        <select class="form-input form-select" id="wf_${f.id}">${opts.map(o=>`<option value="${o}">${o}</option>`).join('')}</select>
+      </div>`;
+    }
+    return `<div class="form-group">
+      <label class="form-label">${f.label}${f.required?' <span style="color:var(--red)">*</span>':''}</label>
+      <input type="${f.type||'text'}" class="form-input" id="wf_${f.id}" placeholder="${f.placeholder||''}" ${f.required?'required':''} />
+    </div>`;
+  }).join('');
+
+  const minAmt = method.minAmount || MIN_WITHDRAWAL;
+  const fee = method.fee || '0%';
+  const infoEl = document.getElementById('withdrawInfoBox');
+  if (infoEl) infoEl.innerHTML = `Minimum: <strong>${minAmt} USDT</strong> &bull; Fee: <strong>${fee}</strong> &bull; Processing: 24-48h. Ensure details are correct — withdrawals cannot be reversed.`;
+  const amtEl = document.getElementById('withdrawAmount');
+  if (amtEl) amtEl.placeholder = `Minimum ${minAmt} USDT`;
+}
+
+/* ================================================================
+   SUBMIT WITHDRAWAL — no duplicate ledger entry
+   ================================================================ */
+async function submitWithdrawal() {
+  const method = S.selectedWithdrawMethod;
+  if (!method) { showToast('Please select a withdrawal method.', 'error'); return; }
+
+  const amount = parseFloat(document.getElementById('withdrawAmount')?.value);
+  const minAmt = method.minAmount || MIN_WITHDRAWAL;
+  if (isNaN(amount) || amount < minAmt) { showToast(`Minimum withdrawal is ${minAmt} USDT.`, 'error'); return; }
+  if (amount > S.balance) { showToast('Insufficient balance.', 'error'); return; }
+
+  const fields = method.fields || [{id:'addr',required:true}];
+  const fieldData = {};
+  for (const f of fields) {
+    const el = document.getElementById('wf_' + f.id);
+    if (!el) continue;
+    if (f.required && !el.value.trim()) { showToast(`Please fill in: ${f.label}`, 'error'); return; }
+    fieldData[f.id] = el.value.trim();
+  }
+
+  try {
+    // Save withdrawal (single record only — no separate ledger entry)
+    await db.ref(`withdrawals/${S.userId}`).push({
+      method: method.id,
+      methodName: method.name,
+      fields: fieldData,
+      amount,
+      status: 'pending',
+      createdAt: firebase.database.ServerValue.TIMESTAMP
+    });
+    // Deduct balance immediately
+    await db.ref(`users/${S.userId}/balance`).transaction(b => Math.max(0,(b||0)-amount));
+
+    showToast('Withdrawal request submitted!', 'success');
+
+    // Notify admin
+    const fieldSummary = Object.entries(fieldData).map(([k,v]) => `${k}: ${v}`).join('\n');
+    const adminMsg = `<b>Withdrawal Request</b>\n\nUser UID: <code>${S.userId}</code>\nName: ${S.userName}\nMethod: ${method.name}\nAmount: $${amount.toFixed(2)} USDT\n\n${fieldSummary}`;
+    sendTelegramNotif(ADMIN_ID, adminMsg);
+
+    // Notify user
+    const userMsg = `<b>Withdrawal Submitted</b>\n\nYour withdrawal request of <b>$${amount.toFixed(2)} USDT</b> via <b>${method.name}</b> has been submitted.\n\nStatus: Pending\nProcessing: 24-48 hours`;
+    sendTelegramNotif(S.userId, userMsg);
+
+    document.getElementById('withdrawAmount').value = '';
+    fields.forEach(f => { const el = document.getElementById('wf_'+f.id); if(el) el.value=''; });
+  } catch(e) {
+    showToast('Error. Please try again.', 'error');
+  }
+}
+
+/* ================================================================
+   HISTORY — Tasks + Withdrawals ONLY (no ledger duplicates)
+   ================================================================ */
+function renderHistory() {
+  const body = document.getElementById('historyBody');
+  if (!body) return;
+  const filter = S.historyFilter;
+
+  let all = [
+    ...S.tasks.map(t => ({
+      id: t.id,
+      type: t.taskTitle || t.taskTypeId || 'Task',
+      typeTag: 'task',
+      status: t.status || 'pending',
+      amount: parseFloat(t.reward || 0),
+      amountSign: '+',
+      date: t.createdAt
+    })),
+    ...S.withdrawals.map(w => ({
+      id: w.id,
+      type: `${w.methodName || w.method || 'Withdrawal'}`,
+      typeTag: 'withdrawal',
+      status: w.status || 'pending',
+      amount: parseFloat(w.amount || 0),
+      amountSign: '-',
+      date: w.createdAt
+    })),
+  ];
+
+  all.sort((a,b) => (b.date||0)-(a.date||0));
+
+  if (filter !== 'all') {
+    if (filter === 'pending') all = all.filter(x => x.status === 'pending');
+    else if (filter === 'paid') all = all.filter(x => x.status === 'paid' || x.status === 'approved');
+    else if (filter === 'rejected') all = all.filter(x => x.status === 'rejected');
+  }
+
+  if (!all.length) {
+    body.innerHTML = `<tr><td colspan="5"><div class="empty-state"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><p>No records found</p></div></td></tr>`;
+    return;
+  }
+
+  body.innerHTML = all.map(r => {
+    const isNeg = r.amountSign === '-';
+    const displayAmt = Math.abs(r.amount).toFixed(2);
+    const amtClass = isNeg ? 'amt neg' : 'amt';
+    const amtPrefix = isNeg ? '-' : '+';
+    return `<tr>
+      <td class="mono">${r.id.substr(-6)}</td>
+      <td>
+        <div style="font-size:12px;font-weight:600;color:var(--text1);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.type}</div>
+        <span class="badge ${r.typeTag === 'withdrawal' ? 'badge-blue' : 'badge-gray'}" style="margin-top:2px;font-size:9px;">${r.typeTag}</span>
+      </td>
+      <td>${statusBadge(r.status)}</td>
+      <td class="${amtClass}">${amtPrefix}${displayAmt}</td>
+      <td style="font-size:10px;color:var(--text3);">${formatDate(r.date)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterHistory(status, btn) {
+  S.historyFilter = status;
+  document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHistory();
+}
+
+/* ================================================================
+   MESSAGES
+   ================================================================ */
+function renderMessages() {
+  const c = document.getElementById('messagesContainer');
+  if (!c) return;
+  if (!S.messages.length) {
+    c.innerHTML = `<div class="empty-state"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><p>No messages from admin</p></div>`;
+    return;
+  }
+  c.innerHTML = S.messages.map(m => `
+    <div class="msg-item">
+      <div class="msg-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <div style="flex:1;">
+        <div class="msg-body-title">
+          ${m.title || 'Notice'}
+          ${!m.read ? '<span class="badge badge-blue">New</span>' : ''}
+        </div>
+        <div class="msg-meta">${formatDate(m.timestamp)} &bull; Admin</div>
+        <div class="msg-body">${m.body || ''}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateNotifBadge() {
+  const unread = S.messages.filter(m => !m.read).length;
+  const dot = document.getElementById('notifDot');
+  const badge = document.getElementById('msgNavBadge');
+  if (dot) dot.style.display = unread > 0 ? 'block' : 'none';
+  if (badge) { badge.textContent = unread; badge.style.display = unread > 0 ? 'inline-flex' : 'none'; }
+}
+
+/* ================================================================
+   AD MANAGEMENT
+   ================================================================ */
+const AD_PAGES = ['dashboard','sell','refer','wallet','history','messages'];
+
+function applyAdSettings() {
+  if (S.adsOffActive) { hideAllAds(); return; }
+  const cfg = S.adConfig;
+  if (!cfg) return;
+
+  AD_PAGES.forEach(page => renderPageBanners(page));
+
+  const sidebarZone = document.getElementById('sidebarAdZone');
+  if (sidebarZone) {
+    const sbCfg = cfg.sidebar || {};
+    if (sbCfg.enabled && sbCfg.script) {
+      sidebarZone.classList.add('show');
+      injectRawScript('sidebarAdContent', sbCfg.script, 'sidebar');
+    } else {
+      sidebarZone.classList.remove('show');
+    }
+  }
+
+  const socialBar = document.getElementById('ad-social-bar');
+  if (socialBar) {
+    const sbCfg = cfg.socialBar || {};
+    const currentPage = getCurrentPage();
+    const pageEnabled = sbCfg.enabled && (sbCfg.pages ? sbCfg.pages[currentPage] : true);
+    if (pageEnabled && sbCfg.script) {
+      socialBar.classList.add('show');
+      injectRawScript('adSocialBarContent', sbCfg.script, 'socialBar');
+    } else {
+      socialBar.classList.remove('show');
+    }
+  }
+}
+
+function renderPageBanners(page) {
+  if (S.adsOffActive) return;
+  const containerId = `ad${capitalize(page)}Container`;
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const cfg = S.adConfig;
+  const pageCfg = cfg.pages?.[page] || {};
+
+  if (!pageCfg.enabled || !pageCfg.banners || !pageCfg.banners.length) {
+    container.innerHTML = '';
+    return;
+  }
+
+  const count = Math.min(pageCfg.bannerCount || pageCfg.banners.length, pageCfg.banners.length, 4);
+  const bannersToShow = pageCfg.banners.slice(0, count);
+
+  container.innerHTML = `
+    <div class="ad-slot show" style="margin-top:12px;">
+      <div class="ad-slot-wrap">
+        <div class="ad-slot-header">
+          <div class="ad-divider">Advertisement</div>
+        </div>
+        <div class="ad-items-grid ${count >= 2 ? 'cols-2' : ''}" id="banners_${page}">
+          ${bannersToShow.map((_,i) => `<div class="ad-item-container" id="banner_${page}_${i}"></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  bannersToShow.forEach((banner, i) => {
+    const key = `${page}_banner_${i}`;
+    injectRawScript(`banner_${page}_${i}`, banner.script || banner, key);
+  });
+}
+
+function injectRawScript(containerId, rawScript, key) {
+  if (S.injectedAds[key]) return;
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  S.injectedAds[key] = true;
+  const temp = document.createElement('div');
+  temp.innerHTML = rawScript;
+  Array.from(temp.childNodes).forEach(child => {
+    if (child.nodeName !== 'SCRIPT') el.appendChild(child.cloneNode(true));
+  });
+  Array.from(temp.querySelectorAll('script')).forEach(origScript => {
+    const s = document.createElement('script');
+    if (origScript.src) {
+      s.src = origScript.src;
+      s.async = origScript.async || false;
+      if (origScript.dataset.cfasync !== undefined) s.dataset.cfasync = origScript.dataset.cfasync;
+    } else {
+      s.textContent = origScript.textContent;
+    }
+    Array.from(origScript.attributes).forEach(attr => {
+      if (!['src','async','type'].includes(attr.name)) {
+        try { s.setAttribute(attr.name, attr.value); } catch(e){}
+      }
+    });
+    el.appendChild(s);
+  });
+}
+
+function getCurrentPage() {
+  for (const page of [...AD_PAGES,'adsoff']) {
+    const el = document.getElementById('page-' + page);
+    if (el && el.classList.contains('active')) return page;
+  }
+  return 'dashboard';
+}
+
+function injectPopunder(page) {
+  if (S.adsOffActive) return;
+  const cfg = S.adConfig;
+  const popCfg = cfg.popunder || {};
+  if (!popCfg.enabled) return;
+  if (popCfg.pages && !popCfg.pages[page]) return;
+  const key = `popunder_${page}`;
+  if (S.injectedAds[key]) return;
+  S.injectedAds[key] = true;
+  if (popCfg.script) {
+    const temp = document.createElement('div');
+    temp.innerHTML = popCfg.script;
+    temp.querySelectorAll('script').forEach(origScript => {
+      const s = document.createElement('script');
+      if (origScript.src) { s.src = origScript.src; s.async = true; }
+      else { s.textContent = origScript.textContent; }
+      document.body.appendChild(s);
+    });
+  }
+}
+
+/* ================================================================
+   ACTIONS
+   ================================================================ */
+function copyReferral() {
+  const url = `https://t.me/${BOT_USERNAME}?start=${S.userId}`;
+  navigator.clipboard?.writeText(url)
+    .then(() => showToast('Referral link copied!', 'success'))
+    .catch(() => showToast('Could not copy. Copy manually.', 'error'));
+}
+
+function shareReferral() {
+  const url = `https://t.me/${BOT_USERNAME}?start=${S.userId}`;
+  const text = `Join GmailMarket — earn USDT selling Gmail accounts! My referral link:`;
+  window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`, '_blank');
+}
+
+/* ================================================================
+   NAVIGATION
+   ================================================================ */
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const target = document.getElementById('page-' + page);
+  if (target) target.classList.add('active');
+  const navEl = document.querySelector(`.nav-item[onclick="navigateTo('${page}')"]`);
+  if (navEl) navEl.classList.add('active');
+  closeSidebar();
+
+  setTimeout(() => {
+    applyAdSettings();
+    injectPopunder(page);
+  }, 100);
+
+  if (page === 'messages') {
+    S.messages.forEach(m => {
+      if (!m.read) {
+        db.ref(`messages/${S.userId}/${m.id}/read`).set(true);
+        m.read = true;
+      }
+    });
+    updateNotifBadge();
+    renderMessages();
+  }
+}
+
+/* ================================================================
+   SIDEBAR
+   ================================================================ */
+const sidebarEl = document.getElementById('sidebar');
+const overlayEl = document.getElementById('overlay');
+
+document.getElementById('menuBtn').addEventListener('click', () => {
+  sidebarEl.classList.add('open');
+  overlayEl.classList.add('active');
+  document.body.style.overflow = 'hidden';
+});
+
+function closeSidebar() {
+  sidebarEl.classList.remove('open');
+  overlayEl.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
+overlayEl.addEventListener('click', closeSidebar);
+
+/* ================================================================
+   THEME
+   ================================================================ */
+const htmlEl = document.documentElement;
+let isDark = localStorage.getItem('theme') === 'dark';
+if (isDark) htmlEl.classList.add('dark');
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  isDark = !isDark;
+  htmlEl.classList.toggle('dark', isDark);
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+});
+
+/* ================================================================
+   TOAST
+   ================================================================ */
+const TOAST_ICONS = {
+  success: `<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="9 11 12 14 22 4" style="stroke:#fff"/></svg>`,
+  error: `<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+  info: `<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+  warning: `<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+};
+const TOAST_COLORS = {
+  success: 'linear-gradient(135deg,#0A8A5A,#0DAD75)',
+  error: 'linear-gradient(135deg,#B02020,#E03A3A)',
+  info: 'linear-gradient(135deg,#1A35AA,#3B5BF5)',
+  warning: 'linear-gradient(135deg,#A06000,#D4870A)',
+};
+
+function showToast(msg, type = 'info') {
+  const stack = document.getElementById('toast-stack');
+  const item = document.createElement('div');
+  item.className = 'toast-item';
+  item.style.background = TOAST_COLORS[type] || TOAST_COLORS.info;
+  item.innerHTML = `${TOAST_ICONS[type] || TOAST_ICONS.info}<span class="toast-text">${msg}</span><button class="toast-close" onclick="this.parentElement.remove()">x</button>`;
+  stack.appendChild(item);
+  requestAnimationFrame(() => requestAnimationFrame(() => item.classList.add('show')));
+  setTimeout(() => {
+    item.classList.add('hide');
+    setTimeout(() => item.remove(), 300);
+  }, 3500);
+}
+
+/* ================================================================
+   UTILS
+   ================================================================ */
+function statusBadge(status) {
+  const map = {
+    pending: '<span class="badge badge-yellow">Pending</span>',
+    paid: '<span class="badge badge-green">Paid</span>',
+    approved: '<span class="badge badge-green">Approved</span>',
+    rejected: '<span class="badge badge-red">Rejected</span>',
+    processing: '<span class="badge badge-blue">Processing</span>',
+    done: '<span class="badge badge-green">Done</span>',
+  };
+  return map[status] || `<span class="badge badge-gray">${status}</span>`;
+}
+
+function formatDate(ts) {
+  if (!ts) return '—';
+  try { return new Date(ts).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+  catch(e) { return '—'; }
+}
+
+function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+/* ================================================================
+   INIT
+   ================================================================ */
+async function init() {
+  initTelegram();
+  try {
+    await ensureUserNode();
+    setupListeners();
+  } catch(e) {
+    console.error('Firebase init error:', e);
+    showToast('Connection error. Check your internet.', 'error');
+  }
+  setTimeout(() => {
+    const lo = document.getElementById('loading-overlay');
+    if (lo) lo.classList.add('hidden');
+  }, 2000);
+}
+
+init();
+</script>
+</body>
+</html>
